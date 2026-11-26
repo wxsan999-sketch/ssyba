@@ -1,0 +1,111 @@
+.sea-auth {
+  --color-accent: #ffdb89;
+  --color-text: #f4fff8;
+  --color-muted: #b1d4d3;
+  --color-line: #41727e;
+  --color-bg: #073447;
+  font-family: "Prompt", "Leelawadee UI", Tahoma, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.sea-auth .site-header,
+.sea-auth .site-footer {
+  background: #062c3b;
+  border-color: #285563;
+}
+
+.sea-auth .site-header { position: relative; }
+.sea-auth .header-inner { max-width: 88rem; padding-inline: clamp(1rem, 5vw, 5rem); }
+.sea-auth .logo { font-family: "Lilita One", "Prompt", sans-serif; font-weight: 400; font-size: 1.55rem; }
+.sea-auth .btn-outline:hover { background: #164452; }
+.sea-auth .btn-primary { background: var(--color-accent); color: #25373d; }
+.sea-auth .btn-primary:hover { background: #ffe6a9; }
+.sea-auth :focus-visible { outline: 3px solid #ffdf92; outline-offset: 3px; }
+
+.sea-auth .page {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.5rem, 5vh, 4rem) clamp(1.2rem, 7vw, 9rem);
+  background-color: #09516a;
+  background-image: linear-gradient(90deg, #002b3f70, transparent 64%),
+    url("../games/sea-farm/images/sea-farm-cover.jpg");
+  background-position: center, 74% 58%;
+  background-size: cover;
+}
+
+.sea-auth .auth-box {
+  width: min(100%, 29rem);
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.35rem, 2.8vw, 2.5rem);
+  background: #072f3fef;
+  border: 1px solid #638a8f;
+  border-top: 3px solid #8fd8c8;
+  border-radius: 1.2rem;
+  box-shadow: 0 1rem 3.5rem #01212e66;
+}
+
+.auth-wordmark { display: block; width: clamp(8.5rem, 15vw, 11.5rem); height: auto; margin-bottom: 1.15rem; }
+.sea-auth .auth-title { text-align: start; text-wrap: balance; font-size: clamp(1.5rem, 2.2vw, 1.85rem); line-height: 1.35; margin-bottom: .8rem; }
+.sea-auth .form-note { background: transparent; padding: 0; margin: 0 0 .7rem; color: var(--color-muted); }
+.sea-auth .auth-form { gap: .3rem; }
+.sea-auth .auth-form input:not([type="checkbox"]) {
+  background: #0a2633;
+  color: var(--color-text);
+  border-color: #64828b;
+  border-radius: .5rem;
+  padding: .65rem .8rem;
+  min-width: 0;
+  color-scheme: dark;
+}
+.sea-auth .auth-form input:focus-visible { border-color: #a4e6d7; outline: 2px solid #a4e6d7; outline-offset: 1px; }
+.sea-auth .auth-form .auth-remember {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  width: fit-content;
+  min-height: 2.5rem;
+  margin-top: .45rem;
+  color: #d3e7df;
+  font-size: .875rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+.auth-remember input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #ffdc90; }
+.sea-auth .form-error { color: #ffb5a6; }
+.sea-auth .btn-wide { margin-top: .35rem; padding: .72rem 1rem; font-weight: 600; }
+.sea-auth .auth-switch { margin-top: 1rem; }
+.sea-auth .auth-switch a { text-decoration: underline; text-underline-offset: .22em; }
+.sea-auth #sea-farm-rankings { border-top: 1px solid #365e67; padding-top: .9rem; margin-top: .9rem; }
+.sea-auth #sea-farm-rankings a { color: #b5e6da; }
+.sea-auth .site-footer { padding: .7rem 1rem; }
+.sea-auth .site-footer p { margin: 0; font-size: .8rem; }
+
+@media (max-width: 42rem) {
+  .sea-auth .header-inner { gap: .4rem .85rem; }
+  .sea-auth .main-nav { gap: .75rem; font-size: .82rem; }
+  .sea-auth .header-buttons { gap: .25rem; }
+  .sea-auth .header-buttons .btn { padding: .4rem .5rem; font-size: .8rem; }
+  .sea-auth .page {
+    align-content: start;
+    justify-items: center;
+    padding: clamp(6.5rem, 24vw, 10rem) 1rem 1.5rem;
+    background-image: linear-gradient(180deg, transparent 5rem, #073447 22rem),
+      url("../games/sea-farm/images/sea-farm-cover.jpg");
+    background-color: #073447;
+    background-repeat: no-repeat;
+    background-position: top, right top;
+    background-size: 100% 22rem, auto 18rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-auth .btn { transition: none; transform: none; }
+}

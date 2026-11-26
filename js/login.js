@@ -3,9 +3,11 @@
    ===================================================================== */
 
 let seaFarmDestination = null;
+let emailPreference;
 document.addEventListener("DOMContentLoaded", startLoginPage);
 
 async function startLoginPage() {
+  emailPreference = prepareRememberedEmail();
   seaFarmDestination = prepareSeaFarmAuthPage();
   if (seaFarmDestination) {
     document.title = "เข้าสู่ระบบเพื่อเล่น Sea Farm - SSyba";
@@ -41,5 +43,6 @@ async function handleLogin(event) {
     errorBox.textContent = error;
     return;
   }
+  emailPreference?.save(email);
   window.location.replace(seaFarmDestination || "index.html");
 }

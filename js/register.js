@@ -3,9 +3,11 @@
    ===================================================================== */
 
 let seaFarmDestination = null;
+let emailPreference;
 document.addEventListener("DOMContentLoaded", startRegisterPage);
 
 async function startRegisterPage() {
+  emailPreference = prepareRememberedEmail();
   seaFarmDestination = prepareSeaFarmAuthPage();
   if (seaFarmDestination) {
     document.title = "สมัครสมาชิกเพื่อเล่น Sea Farm - SSyba";
@@ -49,10 +51,12 @@ async function handleRegister(event) {
     return;
   }
 
+  emailPreference?.save(email);
   // สมัครสำเร็จ แต่ Supabase ให้ยืนยันอีเมลก่อน (ยังไม่ได้ล็อกอิน)
   if (getCurrentUser() === null) {
     noteBox.textContent = "สมัครสำเร็จ! เปิดอีเมลแล้วกดลิงก์ยืนยัน จากนั้นค่อยเข้าสู่ระบบ";
     event.target.reset(); // ล้างช่องกรอกทั้งหมด
+    emailPreference?.restore();
     return;
   }
 

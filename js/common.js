@@ -45,6 +45,58 @@ function goToLogin() {
   window.location.href = "login.html?need-login";
 }
 
+// The cookie records the preference only. The address is scoped to this portal on this device.
+function prepareRememberedEmail() {
+  const checkbox = document.getElementById("remember-email");
+  const input = document.getElementById("email");
+  if (!checkbox || !input) return;
+  const path = new URL(".", window.location.href).pathname;
+  const cookie = "sea_farm_remember_email";
+  const storageKey = cookie + ":" + path;
+  const lifetime = 30 * 24 * 60 * 60;
+  const attributes = "; Path=" + path + "; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
+
+  function optedIn() {
+    return document.cookie.split(";").some(part => part.trim() === cookie + "=1");
+  }
+
+  function forget() {
+    try { localStorage.removeItem(storageKey); } catch { /* Storage may be blocked. */ }
+    try { document.cookie = cookie + "=; Max-Age=0" + attributes; } catch { /* Cookies may be blocked. */ }
+  }
+
+  function restore() {
+    checkbox.checked = false;
+    try {
+      if (!optedIn()) {
+        localStorage.removeItem(storageKey);
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (typeof saved?.email === "string" && saved.email.includes("@") &&
+          Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now()) {
+        checkbox.checked = true;
+        if (!input.value) input.value = saved.email;
+        return;
+      }
+    } catch { /* Discard unreadable preferences and keep the form usable. */ }
+    forget();
+  }
+
+  function save(email) {
+    if (!checkbox.checked) return;
+    try {
+      document.cookie = cookie + "=1; Max-Age=" + lifetime + attributes;
+      if (!optedIn()) return;
+      localStorage.setItem(storageKey, JSON.stringify({ email: email.trim(), expiresAt: Date.now() + lifetime * 1000 }));
+    } catch { forget(); }
+  }
+
+  checkbox.addEventListener("change", () => { if (!checkbox.checked) forget(); });
+  restore();
+  return { save, restore };
+}
+
 // Both account pages use the same fixed destinations, including on GitHub Pages.
 function prepareSeaFarmAuthPage() {
   const request = new URLSearchParams(window.location.search);
