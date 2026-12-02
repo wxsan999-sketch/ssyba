@@ -3,7 +3,7 @@ import "./game-time-widget.css"
 
 import type { JSX } from "react"
 
-import { worldActions } from "@/engine/store"
+import { GAME_SPEEDS, worldActions } from "@/engine/store"
 import { useWorld } from "@/hooks/useWorld"
 
 /**
@@ -20,8 +20,6 @@ export const GameTimeWidget = (): JSX.Element => {
   const formattedHour = hour.toString().padStart(2, "0")
   const formattedMinute = minute.toString().padStart(2, "0")
 
-  const speeds = [1, 2, 8, 20]
-
   return (
     <div className="gameTimeWidget">
       <div className="gameTimeWidget__header">
@@ -29,13 +27,7 @@ export const GameTimeWidget = (): JSX.Element => {
           <div className="gameTimeWidget__clock">
             {formattedHour}:{formattedMinute}
             {timeScale > 1 && (
-              <span
-                style={{
-                  fontSize: "0.6em",
-                  color: "var(--color-green-medium)",
-                  marginLeft: "8px",
-                }}
-              >
+              <span className="gameTimeWidget__multiplier">
                 x{timeScale}
               </span>
             )}
@@ -53,9 +45,10 @@ export const GameTimeWidget = (): JSX.Element => {
       </div>
 
       <div className="gameTimeWidget__speedControls">
-        {speeds.map((speed) => (
+        {GAME_SPEEDS.map((speed) => (
           <button
             key={speed}
+            aria-pressed={timeScale === speed}
             onClick={() => worldActions.setTimeScale(speed)}
             className={`gameTimeWidget__speedButton ${timeScale === speed ? "gameTimeWidget__speedButton--active" : ""}`}
           >

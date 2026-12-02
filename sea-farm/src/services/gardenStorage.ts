@@ -4,7 +4,7 @@ import { dropsStore } from "@/engine/dropsStore"
 import { initialEconomy, isEconomy } from "@/engine/economyData"
 import { hotbarActions, hotbarStore } from "@/engine/hotbarStore"
 import { buildItemsMap, inventoryStore } from "@/engine/inventoryStore"
-import { worldStore } from "@/engine/store"
+import { normalizeTimeScale, worldStore } from "@/engine/store"
 import { toolsStore } from "@/engine/toolsStore"
 import { useCropsGroundTilesStore } from "@/views/laboratory/crops/stores/cropsGroundTilesStore"
 import Map1Data from "@/engine/data/maps/map_1.json"
@@ -63,7 +63,7 @@ export function restoreGarden(payload: unknown) {
   const bars = { main: hotbar.mainHotbar, custom1: hotbar.customHotbar1, custom2: hotbar.customHotbar2 }
   const selectedId = bars[hotbar.activeHotbar][hotbar.activeSlotIndex]?.itemId
   const activeTool = toolsStore.getState().availableTools.find(tool => tool === selectedId) ?? null
-  worldStore.setState({ gameTime, isPaused, timeScale, entities, tilledSoil: new Map(tilledSoil), activeTool })
+  worldStore.setState({ gameTime, isPaused, timeScale: normalizeTimeScale(timeScale), entities, tilledSoil: new Map(tilledSoil), activeTool })
   inventoryStore.setState({
     slots: inventory, itemsMap: buildItemsMap(inventory), isInventoryOpen: false,
     economy: payload.version === 1 ? initialEconomy() : payload.economy,
