@@ -45,16 +45,25 @@ function goToLogin() {
   window.location.href = "login.html?need-login";
 }
 
-// The cookie records the preference only. The address is scoped to this portal on this device.
-function prepareRememberedEmail() {
-  const checkbox = document.getElementById("remember-email");
-  const input = document.getElementById("email");
+// The cookie records the preference only. The player name stays in this portal's local storage.
+function prepareRememberedUsername() {
+  const checkbox = document.getElementById("remember-username");
+  const input = document.getElementById("username");
   if (!checkbox || !input) return;
   const path = new URL(".", window.location.href).pathname;
-  const cookie = "sea_farm_remember_email";
+  const cookie = "sea_farm_remember_username";
   const storageKey = cookie + ":" + path;
   const lifetime = 30 * 24 * 60 * 60;
   const attributes = "; Path=" + path + "; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
+
+  // The previous form remembered email. Start username storage only on a new opt-in.
+  const oldCookie = "sea_farm_remember_email";
+  try { localStorage.removeItem(oldCookie + ":" + path); } catch { /* Storage may be blocked. */ }
+  try {
+    if (document.cookie.split(";").some(part => part.trim().startsWith(oldCookie + "="))) {
+      document.cookie = oldCookie + "=; Max-Age=0" + attributes;
+    }
+  } catch { /* Cookies may be blocked. */ }
 
   function optedIn() {
     return document.cookie.split(";").some(part => part.trim() === cookie + "=1");
@@ -73,22 +82,22 @@ function prepareRememberedEmail() {
         return;
       }
       const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (typeof saved?.email === "string" && saved.email.includes("@") &&
+      if (typeof saved?.username === "string" && saved.username.trim() &&
           Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now()) {
         checkbox.checked = true;
-        if (!input.value) input.value = saved.email;
+        if (!input.value) input.value = saved.username;
         return;
       }
     } catch { /* Discard unreadable preferences and keep the form usable. */ }
     forget();
   }
 
-  function save(email) {
+  function save(username) {
     if (!checkbox.checked) return;
     try {
       document.cookie = cookie + "=1; Max-Age=" + lifetime + attributes;
       if (!optedIn()) return;
-      localStorage.setItem(storageKey, JSON.stringify({ email: email.trim(), expiresAt: Date.now() + lifetime * 1000 }));
+      localStorage.setItem(storageKey, JSON.stringify({ username: username.trim(), expiresAt: Date.now() + lifetime * 1000 }));
     } catch { forget(); }
   }
 

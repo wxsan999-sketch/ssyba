@@ -3,11 +3,11 @@
    ===================================================================== */
 
 let seaFarmDestination = null;
-let emailPreference;
+let usernamePreference;
 document.addEventListener("DOMContentLoaded", startLoginPage);
 
 async function startLoginPage() {
-  emailPreference = prepareRememberedEmail();
+  usernamePreference = prepareRememberedUsername();
   seaFarmDestination = prepareSeaFarmAuthPage();
   if (seaFarmDestination) {
     document.title = "เข้าสู่ระบบเพื่อเล่น Sea Farm - SSyba";
@@ -27,7 +27,7 @@ async function startLoginPage() {
 async function handleLogin(event) {
   event.preventDefault(); // ไม่ให้ฟอร์มส่งข้อมูลแบบเดิม (ซึ่งจะรีเฟรชหน้า)
 
-  const email = document.getElementById("email").value;
+  const username = document.getElementById("username").value;
   const password = document.getElementById("password").value;
   const errorBox = document.getElementById("form-error");
   const submitButton = document.getElementById("login-button");
@@ -36,13 +36,13 @@ async function handleLogin(event) {
   submitButton.disabled = true; // กันกดซ้ำระหว่างรอ Supabase ตอบกลับ
 
   // loginUser อยู่ใน account.js: สำเร็จได้ null, ไม่สำเร็จได้ข้อความบอกสาเหตุ
-  const error = await loginUser(email, password);
+  const error = await loginUser(username, password);
   submitButton.disabled = false;
 
   if (error !== null) {
     errorBox.textContent = error;
     return;
   }
-  emailPreference?.save(email);
+  usernamePreference?.save(username);
   window.location.replace(seaFarmDestination || "index.html");
 }

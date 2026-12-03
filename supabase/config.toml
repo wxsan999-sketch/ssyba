@@ -1,0 +1,5 @@
+project_id = "ssyba"
+
+[functions.sign-in-with-username]
+# This endpoint authenticates a player who does not have a session yet.
+verify_jwt = false

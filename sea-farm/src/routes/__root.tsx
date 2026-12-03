@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next"
 import Page from "@/views/layout/layout"
 import { gameLoop } from "@/engine/GameLoop"
 import { initializeSaveSession, saveClient } from "@/services/saveSession"
+import { requestUsernameSession, usernameConflict } from "../../../js/username-auth.js"
 
 const authErrors: Partial<Record<string, string>> = {
   invalid_credentials: "auth.credentials",
@@ -49,12 +50,18 @@ function StandaloneLogin() {
       return
     }
     setBusy(true)
-    const credentials = { email: String(form.get("email")).trim(), password: String(form.get("password")) }
+    const password = String(form.get("password"))
     try {
       const result = registering
-        ? await saveClient.auth.signUp({ ...credentials, options: { data: { username } } })
-        : await saveClient.auth.signInWithPassword(credentials)
-      if (result.error) throw result.error
+        ? await saveClient.auth.signUp({ email: String(form.get("email")).trim(), password, options: { data: { username } } })
+        : await saveClient.auth.setSession(await requestUsernameSession(globalThis.SSYBA_SUPABASE, username, password))
+      if (result.error) {
+        if (registering && await usernameConflict(globalThis.SSYBA_SUPABASE, username, result.error)) {
+          setError("auth.usernameTaken")
+          return
+        }
+        throw result.error
+      }
       if (result.data.session) {
         window.location.reload()
       } else if (registering) {
@@ -72,9 +79,9 @@ function StandaloneLogin() {
   return <form className="sea-menu__login" onSubmit={submit} aria-busy={busy}>
     <h2>{t(registering ? "auth.register" : "auth.login")}</h2>
     <p>{t("auth.publicStats")}</p>
-    {registering && <label>{t("auth.username")}<input name="username" required minLength={3} maxLength={30}
-      autoComplete="nickname" /></label>}
-    <label>{t("auth.email")}<input name="email" type="email" required autoComplete="username" /></label>
+    <label>{t("auth.username")}<input name="username" required minLength={registering ? 3 : undefined}
+      maxLength={registering ? 30 : undefined} autoComplete="username" autoCapitalize="none" spellCheck={false} /></label>
+    {registering && <label>{t("auth.email")}<input name="email" type="email" required autoComplete="email" /></label>}
     <label>{t("auth.password")}<input name="password" type="password" required minLength={registering ? 6 : undefined}
       autoComplete={registering ? "new-password" : "current-password"} /></label>
     {error && <p role="alert">{t(error)}</p>}

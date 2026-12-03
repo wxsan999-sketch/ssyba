@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/sea-farm-auth.css">
+  <link rel="stylesheet" href="css/abyss.css">
+  <script defer src="js/abyss-scene.js"></script>
   <link rel="icon" href="games/sea-farm/favicon.png">
   <meta name="theme-color" content="#062f40">
 
@@ -50,15 +51,15 @@
       <p id="form-note" class="form-note" role="status"></p>
 
       <form id="login-form" class="auth-form">
-        <label for="email">อีเมล</label>
-        <input type="email" id="email" autocomplete="email" required>
+        <label for="username">ชื่อผู้เล่น</label>
+        <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 
         <label for="password">รหัสผ่าน</label>
         <input type="password" id="password" autocomplete="current-password" required>
 
         <!-- ข้อความแจ้งข้อผิดพลาด เช่น รหัสผ่านไม่ถูกต้อง (login.js เป็นคนใส่) -->
-        <label class="auth-remember" for="remember-email">
-          <input id="remember-email" type="checkbox"> จำอีเมลบนเครื่องนี้ 30 วัน
+        <label class="auth-remember" for="remember-username">
+          <input id="remember-username" type="checkbox"> จำชื่อผู้เล่นบนเครื่องนี้ 30 วัน
         </label>
         <p id="form-error" class="form-error" role="alert"></p>
 
@@ -69,11 +70,6 @@
       <p id="sea-farm-rankings" class="auth-switch" hidden><a href="games/sea-farm/#/leaderboard">ดูอันดับผู้เล่น Sea Farm</a></p>
     </section>
   </main>
-
-  <!-- ================= ส่วนท้ายเว็บ (Footer) ================= -->
-  <footer class="site-footer">
-    <p>© 2026 SSyba · โปรเจควิชา Web Programming</p>
-  </footer>
 
 </body>
 </html>

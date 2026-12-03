@@ -157,6 +157,12 @@ async function registerUser(username, email, password, emailRedirectTo) {
   });
 
   if (result.error) {
+    try {
+      const { usernameConflict } = await import("./username-auth.js");
+      if (await usernameConflict(globalThis.SSYBA_SUPABASE, username, result.error)) {
+        return "ชื่อผู้เล่นนี้มีคนใช้แล้ว กรุณาเลือกชื่ออื่น";
+      }
+    } catch { /* The original signup error remains available when offline. */ }
     return translateError(result.error);
   }
   if (result.data.session !== null) {
@@ -166,21 +172,21 @@ async function registerUser(username, email, password, emailRedirectTo) {
 }
 
 // เข้าสู่ระบบ: สำเร็จ → null,  ไม่สำเร็จ → ข้อความบอกสาเหตุ
-async function loginUser(email, password) {
+async function loginUser(username, password) {
   if (db === null) {
     return NOT_READY_MESSAGE;
   }
 
-  const result = await db.auth.signInWithPassword({
-    email: email.trim().toLowerCase(),
-    password: password
-  });
-
-  if (result.error) {
-    return translateError(result.error);
+  try {
+    const { requestUsernameSession } = await import("./username-auth.js");
+    const tokens = await requestUsernameSession(globalThis.SSYBA_SUPABASE, username, password);
+    const result = await db.auth.setSession(tokens);
+    if (result.error || !result.data.user) return NOT_READY_MESSAGE;
+    currentUser = makeUser(result.data.user);
+    return null;
+  } catch (error) {
+    return ERROR_MESSAGES[error?.code] ?? NOT_READY_MESSAGE;
   }
-  currentUser = makeUser(result.data.user);
-  return null;
 }
 
 async function logoutUser() {
@@ -288,7 +294,7 @@ async function rateGame(gameId, stars) {
 
 // รหัส error ที่เจอบ่อย → ข้อความที่จะโชว์ให้ผู้ใช้อ่าน
 const ERROR_MESSAGES = {
-  invalid_credentials: "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  invalid_credentials: "ชื่อผู้เล่นหรือรหัสผ่านไม่ถูกต้อง",
   user_already_exists: "อีเมลนี้สมัครสมาชิกไว้แล้ว",
   email_exists: "อีเมลนี้สมัครสมาชิกไว้แล้ว",
   email_address_invalid: "รูปแบบอีเมลไม่ถูกต้อง",
