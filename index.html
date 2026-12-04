@@ -13,6 +13,9 @@
 
   <!-- External CSS: การตกแต่งทั้งหมดอยู่ในไฟล์ css/style.css -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/abyss.css">
+  <meta name="theme-color" content="#081825">
+  <script defer src="js/abyss-scene.js"></script>
 
   <!-- External JavaScript (ลำดับสำคัญ! ไฟล์หลังใช้ของจากไฟล์ก่อนหน้า)
        1) supabase.js        = ตัวช่วยคุยกับฐานข้อมูล Supabase (โหลดจาก CDN)
@@ -30,7 +33,7 @@
   <script src="js/cards.js"></script>
   <script src="js/main.js"></script>
 </head>
-<body>
+<body class="abyss-catalog">
 
   <!-- ================= ส่วนหัวเว็บ (Header) ================= -->
   <header class="site-header">
@@ -38,7 +41,7 @@
       <a href="index.html" class="logo">SSyba</a>
 
       <nav class="main-nav">
-        <a href="index.html" class="nav-link active">เกมทั้งหมด</a>
+        <a href="index.html" class="nav-link active" aria-current="page">เกมทั้งหมด</a>
         <a href="library.html" class="nav-link">Library</a>
       </nav>
 
@@ -52,10 +55,16 @@
 
   <!-- ================= เนื้อหาหลัก (Content) ================= -->
   <main class="page">
+    <header class="abyss-hero">
+      <div class="abyss-hero-content">
+        <h1 id="catalog-heading">เลือกเกม</h1>
+        <a class="abyss-ranking" href="games/sea-farm/#/leaderboard">อันดับผู้เล่น Sea Farm <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
 
     <!-- กล่องว่างสำหรับใส่การ์ดเกม
          ตอนแรกยังไม่มีอะไรข้างใน → js/main.js จะสร้างการ์ดเกมมาใส่ให้ตอนเปิดหน้าเว็บ -->
-    <section id="game-grid" class="game-grid"></section>
+    <section id="game-grid" class="game-grid" aria-labelledby="catalog-heading"></section>
 
     <!-- ข้อความนี้จะขึ้นเฉพาะตอนที่เบราว์เซอร์ปิด JavaScript ไว้ -->
     <noscript>
@@ -63,11 +72,6 @@
     </noscript>
 
   </main>
-
-  <!-- ================= ส่วนท้ายเว็บ (Footer) ================= -->
-  <footer class="site-footer">
-    <p>© 2026 SSyba ·โปรเจควิชา Web Programming</p>
-  </footer>
 
 </body>
 </html>

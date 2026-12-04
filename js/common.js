@@ -44,3 +44,89 @@ function showUserInHeader() {
 function goToLogin() {
   window.location.href = "login.html?need-login";
 }
+
+// The cookie records the preference only. The player name stays in this portal's local storage.
+function prepareRememberedUsername() {
+  const checkbox = document.getElementById("remember-username");
+  const input = document.getElementById("username");
+  if (!checkbox || !input) return;
+  const path = new URL(".", window.location.href).pathname;
+  const cookie = "sea_farm_remember_username";
+  const storageKey = cookie + ":" + path;
+  const lifetime = 30 * 24 * 60 * 60;
+  const attributes = "; Path=" + path + "; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
+
+  // The previous form remembered email. Start username storage only on a new opt-in.
+  const oldCookie = "sea_farm_remember_email";
+  try { localStorage.removeItem(oldCookie + ":" + path); } catch { /* Storage may be blocked. */ }
+  try {
+    if (document.cookie.split(";").some(part => part.trim().startsWith(oldCookie + "="))) {
+      document.cookie = oldCookie + "=; Max-Age=0" + attributes;
+    }
+  } catch { /* Cookies may be blocked. */ }
+
+  function optedIn() {
+    return document.cookie.split(";").some(part => part.trim() === cookie + "=1");
+  }
+
+  function forget() {
+    try { localStorage.removeItem(storageKey); } catch { /* Storage may be blocked. */ }
+    try { document.cookie = cookie + "=; Max-Age=0" + attributes; } catch { /* Cookies may be blocked. */ }
+  }
+
+  function restore() {
+    checkbox.checked = false;
+    try {
+      if (!optedIn()) {
+        localStorage.removeItem(storageKey);
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (typeof saved?.username === "string" && saved.username.trim() &&
+          Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now()) {
+        checkbox.checked = true;
+        if (!input.value) input.value = saved.username;
+        return;
+      }
+    } catch { /* Discard unreadable preferences and keep the form usable. */ }
+    forget();
+  }
+
+  function save(username) {
+    if (!checkbox.checked) return;
+    try {
+      document.cookie = cookie + "=1; Max-Age=" + lifetime + attributes;
+      if (!optedIn()) return;
+      localStorage.setItem(storageKey, JSON.stringify({ username: username.trim(), expiresAt: Date.now() + lifetime * 1000 }));
+    } catch { forget(); }
+  }
+
+  checkbox.addEventListener("change", () => { if (!checkbox.checked) forget(); });
+  restore();
+  return { save, restore };
+}
+
+// Both account pages use the same fixed destinations, including on GitHub Pages.
+function prepareSeaFarmAuthPage() {
+  const request = new URLSearchParams(window.location.search);
+  if (request.get("game") !== "sea-farm") return null;
+
+  const accountParams = new URLSearchParams({ game: "sea-farm" });
+  const destination = new URL("games/sea-farm/", window.location.href);
+  const mode = request.get("mode");
+  if (mode === "garden" || mode === "reef") {
+    accountParams.set("mode", mode);
+    destination.hash = mode === "garden" ? "/crops_farm" : "/farm_laboratory";
+    const farm = request.get("farm");
+    if (mode === "reef" && farm && /^[A-Za-z0-9+/=]{1,1800}$/.test(farm)) {
+      accountParams.set("farm", farm);
+      destination.searchParams.set("farm", farm);
+    }
+  }
+
+  for (const link of document.querySelectorAll('a[href="login.html"], a[href="register.html"]')) {
+    link.search = accountParams.toString();
+  }
+  document.getElementById("sea-farm-rankings").hidden = false;
+  return destination.href;
+}

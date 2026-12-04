@@ -59,7 +59,7 @@ export class GameLoop {
    */
   private runLoop(): void {
     const state = worldStore.getState()
-    const interval = this.baseTickInterval / state.timeScale // x1=1000ms, x2=500ms, x4=250ms, x8=125ms
+    const interval = this.baseTickInterval / state.timeScale
 
     this.intervalId = window.setInterval(() => {
       this.tick()

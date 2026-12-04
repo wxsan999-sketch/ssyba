@@ -2,7 +2,7 @@
    account.js — ระบบบัญชีผู้ใช้: สมัครสมาชิก, เข้าสู่ระบบ, Library, ให้ดาว
 
    ข้อมูลทั้งหมดเก็บในฐานข้อมูล Supabase (ตั้งค่าที่ js/supabase-config.js)
-     - อีเมล / รหัสผ่าน            → ระบบ Auth ของ Supabase (เข้ารหัสรหัสผ่านให้เอง)
+     - อีเมล / รหัสผ่าน            → Supabase Auth สร้างและตรวจแฮช bcrypt ฝั่งเซิร์ฟเวอร์
      - ชื่อผู้ใช้                    → ตาราง profiles (สร้างให้อัตโนมัติตอนสมัคร)
      - Library                     → ตาราง library
      - ดาว                          → ตาราง ratings
@@ -24,13 +24,13 @@
 // supabase.createClient มาจากไฟล์ supabase-js ที่โหลดจาก CDN ในหัว HTML
 // ถ้ายังไม่ได้ใส่ key ใน supabase-config.js → db = null (เว็บยังเปิดดูเกมได้ แต่ล็อกอินไม่ได้)
 let db = null;
-if (SUPABASE_KEY.startsWith("sb_publishable_") || SUPABASE_KEY.startsWith("eyJ")) {
+if (globalThis.supabase && (SUPABASE_KEY.startsWith("sb_publishable_") || SUPABASE_KEY.startsWith("eyJ"))) {
   db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 } else {
-  console.warn("ยังไม่ได้ใส่ Publishable key ใน js/supabase-config.js");
+  console.warn("ระบบบัญชี SSyba ยังไม่พร้อมใช้งาน");
 }
 
-const NOT_READY_MESSAGE = "ยังเชื่อมต่อฐานข้อมูลไม่ได้ (ยังไม่ได้ใส่ key ใน js/supabase-config.js)";
+const NOT_READY_MESSAGE = "ยังเชื่อมต่อระบบบัญชีไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า";
 
 
 /* ---------- ข้อมูลที่ดึงมาจากฐานข้อมูลตอนเปิดหน้า ---------- */
@@ -119,10 +119,23 @@ function getCurrentUser() {
   return currentUser;
 }
 
+// Verify the cached login before redirecting back to a game that requires an account.
+async function hasActiveLogin() {
+  if (!db) return false;
+  try {
+    const { data: { session }, error: sessionError } = await db.auth.getSession();
+    if (sessionError || !session?.user?.id) return false;
+    const { data: { user }, error } = await db.auth.getUser();
+    return Boolean(!error && user && !user.is_anonymous && user.id === session.user.id);
+  } catch {
+    return false;
+  }
+}
+
 // สมัครสมาชิก: สำเร็จ → null,  ไม่สำเร็จ → ข้อความบอกสาเหตุ
 // ถ้าใน Supabase เปิด "Confirm email" ไว้ สมัครเสร็จจะยังไม่ล็อกอิน (getCurrentUser() ยังเป็น null)
 // จนกว่าผู้ใช้จะกดลิงก์ยืนยันในอีเมล
-async function registerUser(username, email, password) {
+async function registerUser(username, email, password, emailRedirectTo) {
   if (db === null) {
     return NOT_READY_MESSAGE;
   }
@@ -140,10 +153,16 @@ async function registerUser(username, email, password) {
   const result = await db.auth.signUp({
     email: email,
     password: password,
-    options: { data: { username: username } } // เก็บชื่อผู้ใช้ไว้กับบัญชี
+    options: { data: { username: username }, emailRedirectTo }
   });
 
   if (result.error) {
+    try {
+      const { usernameConflict } = await import("./username-auth.js");
+      if (await usernameConflict(globalThis.SSYBA_SUPABASE, username, result.error)) {
+        return "ชื่อผู้เล่นนี้มีคนใช้แล้ว กรุณาเลือกชื่ออื่น";
+      }
+    } catch { /* The original signup error remains available when offline. */ }
     return translateError(result.error);
   }
   if (result.data.session !== null) {
@@ -153,21 +172,21 @@ async function registerUser(username, email, password) {
 }
 
 // เข้าสู่ระบบ: สำเร็จ → null,  ไม่สำเร็จ → ข้อความบอกสาเหตุ
-async function loginUser(email, password) {
+async function loginUser(username, password) {
   if (db === null) {
     return NOT_READY_MESSAGE;
   }
 
-  const result = await db.auth.signInWithPassword({
-    email: email.trim().toLowerCase(),
-    password: password
-  });
-
-  if (result.error) {
-    return translateError(result.error);
+  try {
+    const { requestUsernameSession } = await import("./username-auth.js");
+    const tokens = await requestUsernameSession(globalThis.SSYBA_SUPABASE, username, password);
+    const result = await db.auth.setSession(tokens);
+    if (result.error || !result.data.user) return NOT_READY_MESSAGE;
+    currentUser = makeUser(result.data.user);
+    return null;
+  } catch (error) {
+    return ERROR_MESSAGES[error?.code] ?? NOT_READY_MESSAGE;
   }
-  currentUser = makeUser(result.data.user);
-  return null;
 }
 
 async function logoutUser() {
@@ -275,7 +294,7 @@ async function rateGame(gameId, stars) {
 
 // รหัส error ที่เจอบ่อย → ข้อความที่จะโชว์ให้ผู้ใช้อ่าน
 const ERROR_MESSAGES = {
-  invalid_credentials: "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  invalid_credentials: "ชื่อผู้เล่นหรือรหัสผ่านไม่ถูกต้อง",
   user_already_exists: "อีเมลนี้สมัครสมาชิกไว้แล้ว",
   email_exists: "อีเมลนี้สมัครสมาชิกไว้แล้ว",
   email_address_invalid: "รูปแบบอีเมลไม่ถูกต้อง",

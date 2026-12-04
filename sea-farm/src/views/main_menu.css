@@ -7,8 +7,8 @@
   min-height: 100svh;
   padding: clamp(72px, 10vh, 120px) clamp(24px, 7vw, 128px);
   overflow: hidden;
-  background: #06384b;
-  color: #fff8d9;
+  background: #081825;
+  color: #effbf8;
   font-family: var(--font-primary);
 }
 .sea-menu__scene, .sea-menu::before {
@@ -18,13 +18,29 @@
   height: 100%;
   z-index: -2;
 }
-.sea-menu__scene { object-fit: cover; object-position: 61% 55%; }
+.sea-menu__scene { object-fit: cover; object-position: 61% 55%; filter: brightness(.76) saturate(.84); }
 .sea-menu::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(90deg, #00283ec9, #00283e99 27%, transparent 68%), linear-gradient(0deg, #0027358c, transparent 15%);
+  background: linear-gradient(90deg, #071825f2, #0b2036b8 32%, transparent 72%), linear-gradient(0deg, #071825aa, transparent 25%);
 }
 .sea-menu__panel { width: min(410px, 42vw); }
+.sea-menu__player { margin-top: .8rem; color: #a8f0dd; font-weight: 600; overflow-wrap: anywhere; }
+.sea-menu__ranking-link { margin-inline-start: 1.3rem; color: #e4fff5; text-decoration: underline; text-underline-offset: 3px; }
+.sea-menu__action { display: inline-block; padding: .65rem 1rem; background: #94edda; color: #082b30; border-radius: .5rem; font-weight: 650; cursor: pointer; }
+.sea-menu__action:disabled, .sea-menu__switch:disabled { opacity: .65; cursor: wait; }
+.sea-menu__login { display: grid; gap: .72rem; margin-top: 1.2rem; padding: clamp(1rem, 2vw, 1.5rem); color: #effbf8; border-radius: 1.05rem; border: 1px solid #63818a; background: #0b2331f2; }
+.sea-menu__login h2 { font-size: 1.25rem; font-weight: 600; }
+.sea-menu__login p { color: #c9dde0; }
+.sea-menu__login [role="alert"] { color: #ffb5aa; }
+.sea-menu__login [role="status"] { color: #a8f0dd; }
+.sea-menu__login input { display: block; width: 100%; padding: .6rem .75rem; margin-top: .25rem; color: #effbf8; background: #081b28; border: 1px solid #62818d; border-radius: .5rem; color-scheme: dark; }
+.sea-menu__login a, .sea-menu__switch { width: fit-content; text-decoration: underline; text-underline-offset: 3px; text-align: start; color: #adf2e2; }
+.sea-menu__login :focus-visible { outline: 3px solid #ffda94; outline-offset: 2px; }
+.sea-menu__action:focus-visible, .sea-menu__ranking-link:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.sea-menu.sea-menu--ranking { padding: 1rem; align-items: center; }
+.sea-menu--ranking h1 { display: flex; align-items: center; gap: .6rem; font-size: 1.4rem; font-weight: 700; }
+.sea-menu--ranking .sea-menu__action { margin-top: .5rem; }
 .sea-menu__portal { position: absolute; top: 20px; left: 24px; color: #f3fff6; text-decoration: underline; text-underline-offset: 3px; }
 .sea-menu h1 { margin: 0; }
 .sea-menu h1 img { width: 100%; max-width: 390px; filter: drop-shadow(0 5px 0 #002d3d); }
@@ -37,16 +53,16 @@
   gap: 15px;
   padding: 14px 17px;
   border-radius: 12px;
-  border: 1px solid #7ac3be;
+  border: 1px solid #659299;
   box-shadow: 0 4px 0 #062f3d;
-  background: #0a4957f2;
+  background: #133746f2;
   color: #eafff1;
   text-decoration: none;
   transition: transform .16s ease, background .16s ease;
 }
-.sea-menu__mode--garden { background: #ffdf92; border-color: #fff0b1; color: #193b42; }
+.sea-menu__mode--garden { background: #94edda; border-color: #b7f7e8; color: #082b30; }
 .sea-menu__mode:hover { transform: translateY(-2px); background: #125e69; }
-.sea-menu__mode--garden:hover { background: #ffebac; }
+.sea-menu__mode--garden:hover { background: #b7f7e8; }
 .sea-menu__mode:focus-visible, .sea-menu__radio:focus-visible, .sea-menu__source:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 .sea-menu__symbol { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #b6efe51c; }
 .sea-menu__mode--garden .sea-menu__symbol { background: #965d2020; }
@@ -61,7 +77,8 @@
 @media (max-width: 700px) {
   .sea-menu { align-items: flex-end; padding: 160px 22px 66px; }
   .sea-menu__scene { object-position: 74% 20%; }
-  .sea-menu::before { background: linear-gradient(0deg, #033648 5%, #033648e6 33%, #03364888 62%, #03364800 85%); }
+  .sea-menu::before { background: linear-gradient(0deg, #081825 5%, #0b2331ed 33%, #0b2331a1 62%, transparent 85%); }
+  .sea-menu:has(.sea-menu__login) { padding-top: 70px; padding-bottom: 30px; align-items: center; }
   .sea-menu__panel { width: min(100%, 380px); }
   .sea-menu h1 img { width: min(270px, 82vw); }
   .sea-menu__intro { margin: 12px 0 16px; }

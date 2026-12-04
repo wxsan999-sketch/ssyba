@@ -4,6 +4,13 @@ import type { Entity } from "./interfaces/entity"
 
 import { ROCK_SPRITE } from "./interfaces/sprites"
 
+export const GAME_SPEEDS = [1, 2] as const
+
+export function normalizeTimeScale(scale: number) {
+  const [normal, fast] = GAME_SPEEDS
+  return scale >= fast ? fast : normal
+}
+
 /**
  * Estado del tiempo del juego
  */
@@ -49,7 +56,7 @@ export interface WorldState {
   gameTime: GameTime
   /** Indica si el loop del juego está pausado */
   isPaused: boolean
-  /** Velocidad de simulación (1.0 = normal, 2.0 = doble velocidad, etc.) */
+  /** Velocidad de simulación (1 = normal, 2 = doble velocidad). */
   timeScale: number
   /** Herramienta actualmente seleccionada */
   activeTool: Tool | null
@@ -167,7 +174,7 @@ export const worldActions = {
    * Establece la velocidad de simulación
    */
   setTimeScale: (scale: number) => {
-    worldStore.setState({ timeScale: Math.max(0.1, scale) })
+    worldStore.setState({ timeScale: normalizeTimeScale(scale) })
   },
 
   /**

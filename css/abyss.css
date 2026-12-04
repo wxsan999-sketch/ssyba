@@ -1,0 +1,159 @@
+/* Shared deep-water theme for the SSyba catalogue and account forms. */
+.abyss-catalog, .sea-auth {
+  --color-bg: #081825;
+  --color-text: #effbf8;
+  --color-muted: #adc7ca;
+  --color-accent: #94edda;
+  --color-line: #344e5c;
+  --color-badge: #163747;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: "Prompt", "Leelawadee UI", Tahoma, sans-serif;
+  color-scheme: dark;
+}
+:is(.abyss-catalog, .sea-auth) .site-header {
+  position: relative;
+  background: #081825;
+  border-color: #23404e;
+}
+:is(.abyss-catalog, .sea-auth) .header-inner {
+  max-width: 78rem;
+  padding: .9rem clamp(1rem, 5vw, 4.5rem);
+  gap: .55rem clamp(.9rem, 2.6vw, 2.5rem);
+}
+:is(.abyss-catalog, .sea-auth) .logo {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+  color: #ebfcfa;
+  font: 600 1.4rem/1.1 "Prompt", sans-serif;
+  letter-spacing: -.06em;
+}
+:is(.abyss-catalog, .sea-auth) .logo::before {
+  content: "";
+  width: 1.48rem;
+  height: 1.48rem;
+  border: 1px solid #89e0d7;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #a8f2e3 0 13%, transparent 15% 35%, #73c6c0 37% 42%, transparent 45%),
+    conic-gradient(from 160deg, transparent 64%, #78d7cd8a, transparent);
+}
+:is(.abyss-catalog, .sea-auth) .main-nav { flex-wrap: wrap; gap: .5rem 1rem; }
+:is(.abyss-catalog, .sea-auth) .header-buttons { align-items: center; flex-wrap: wrap; }
+:is(.abyss-catalog, .sea-auth) .btn { border-radius: .55rem; }
+:is(.abyss-catalog, .sea-auth) .btn-outline { border-color: #42606d; }
+:is(.abyss-catalog, .sea-auth) .btn-outline:hover { background: #163443; }
+:is(.abyss-catalog, .sea-auth) .btn-primary, .abyss-catalog .play-link { background: #94edda; color: #082b30; }
+:is(.abyss-catalog, .sea-auth) :focus-visible {
+  outline: 3px solid #ffda94;
+  outline-offset: 3px;
+}
+.abyss-catalog .page { width: min(100%, 78rem); padding: 0 clamp(1rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4rem); }
+.abyss-hero, .sea-auth .page {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 75% 0, #195365, transparent 68%), #0b2032;
+}
+.abyss-scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
+.abyss-hero {
+  display: grid;
+  align-content: center;
+  min-height: clamp(13rem, 23vw, 18rem);
+  margin: 1.4rem 0;
+  padding: 1.75rem clamp(1.25rem, 5vw, 4.25rem);
+  overflow: hidden;
+  border: 1px solid #33525f;
+  border-radius: 1.3rem;
+}
+.abyss-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #05182372, transparent 60%);
+}
+.abyss-hero h1 {
+  color: #f3fcf4; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.22;
+  font-weight: 600; margin: 0 0 .8rem; text-shadow: 0 2px 15px #082235;
+}
+.abyss-ranking {
+  display: inline-flex; align-items: center; gap: .65rem; padding: .16rem 0;
+  border-bottom: 1px solid #76b4b1; color: #b6f5e5; font-size: .95rem;
+}
+.abyss-ranking span { font-family: Arial, sans-serif; }
+.abyss-catalog .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.6rem); }
+.abyss-catalog .game-card {
+  background: #0e2432; border: 1px solid #304653; border-radius: 1rem; overflow: hidden;
+  box-shadow: 0 .35rem 1.1rem #04101945;
+}
+.abyss-catalog .game-cover { aspect-ratio: 2.9 / 1; border-radius: 0; box-shadow: none; }
+.abyss-catalog .game-card:hover .game-cover { transform: none; box-shadow: none; }
+.abyss-catalog .cover-art { object-position: center 56%; }
+.abyss-catalog .cover-title { display: none; }
+.abyss-catalog .game-card[data-game-id="1"] .game-cover::before {
+  background: url("../games/submarine-vs-fish/TemplateData/icon_fish.png") no-repeat 72% 70% / auto 46%,
+    url("../games/submarine-vs-fish/TemplateData/icon_sub.png") no-repeat 33% 47% / auto 63%,
+    radial-gradient(ellipse at 32% 25%, #5488a0 0, #326786 25%, transparent 65%),
+    repeating-radial-gradient(ellipse at 90% 130%, #142c4d 0 18%, #1a3b59 19% 21%, #183650 22% 38%);
+}
+.abyss-catalog .game-card[data-game-id="1"] .cover-icon { visibility: hidden; }
+.abyss-catalog .library-btn {
+  opacity: 1; top: .7rem; right: .7rem; padding: .4rem .65rem;
+  color: #ecfaf7; border: 1px solid #84a6a8; border-radius: .5rem; background: #0a2437ed;
+}
+.abyss-catalog .library-btn.saved { background: #a1e8cf; border-color: #a1e8cf; color: #092a30; }
+.abyss-catalog .game-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: .38rem .5rem; padding: 1.15rem clamp(.95rem, 2vw, 1.45rem) 1.35rem; font-size: .87rem; }
+.abyss-catalog .game-info > * { grid-column: 1 / -1; }
+.abyss-catalog .game-info p { margin: 0; }
+.abyss-catalog .game-title { white-space: normal; font-size: clamp(1.28rem, 2.2vw, 1.7rem); line-height: 1.28; }
+.abyss-catalog .game-title-row { justify-content: space-between; }
+.abyss-catalog .price-badge { padding: .12rem .55rem; border-radius: 1rem; background: #1d4247; color: #c6f2dc; }
+.abyss-catalog .game-desc { min-height: 3em; white-space: normal; overflow: visible; color: #c6d8db; }
+.abyss-catalog .game-author, .abyss-catalog .game-genre, .abyss-catalog .game-rating { font-size: .78rem; }
+.abyss-catalog .stars, .abyss-catalog .star-btn.on { color: #ffd689; }
+.abyss-catalog .star-btn { padding: 3px; color: #8ba3ab; }
+.abyss-catalog .game-info .my-rating { grid-column: 1; align-self: center; flex-wrap: wrap; gap: .2rem .45rem; }
+.abyss-catalog .game-info .play-link { grid-column: 2; align-self: center; margin-top: 0; padding: .45rem 1rem; border-radius: .5rem; }
+.sea-auth .page {
+  display: grid; align-content: center; justify-items: center; flex: 1; width: 100%; max-width: none; margin: 0;
+  padding: 2rem max(calc((100vw - 66rem) / 2), 6vw);
+}
+.sea-auth .auth-box {
+  width: min(100%, 27rem); max-width: none; margin: 0; padding: clamp(1.3rem, 3vw, 2.3rem);
+  border-radius: 1.2rem; border-color: #63818a; background: #0b2331f7;
+  box-shadow: 0 .8rem 3.5rem #03101e55;
+}
+.sea-auth .auth-wordmark { display: block; width: 8.8rem; height: auto; margin-bottom: .85rem; }
+.sea-auth .auth-title { text-align: left; font-size: 1.65rem; margin-bottom: .65rem; }
+.sea-auth .form-note { background: #163747; color: #daf3f5; }
+.sea-auth .auth-form input:not([type="checkbox"]) {
+  background: #081b28; color: #effbf8; border-color: #62818d;
+  border-radius: .5rem; min-width: 0; padding: .62rem .8rem;
+}
+.sea-auth .auth-form .auth-remember { display: flex; align-items: center; gap: .6rem; min-height: 2.2rem; width: fit-content; cursor: pointer; color: #c7dcdf; font-weight: 400; font-size: .85rem; }
+.sea-auth .auth-remember input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: #94edda; }
+.sea-auth .form-error { color: #ffb5aa; }
+.sea-auth .auth-switch { margin-top: .9rem; }
+.sea-auth .btn-wide { margin-top: .48rem; }
+.sea-auth .auth-switch a { text-decoration: underline; text-underline-offset: .23em; }
+.sea-auth #sea-farm-rankings { padding-top: .75rem; border-top: 1px solid #314f5d; }
+@media (max-width: 44rem) {
+  :is(.abyss-catalog, .sea-auth) .header-inner { padding: .65rem 1rem; gap: .45rem .8rem; }
+  :is(.abyss-catalog, .sea-auth) .header-buttons { gap: .25rem; }
+  :is(.abyss-catalog, .sea-auth) .header-buttons .btn { font-size: .8rem; padding: .38rem .55rem; }
+  :is(.abyss-catalog, .sea-auth) .main-nav { font-size: .85rem; gap: .6rem; }
+  .abyss-catalog .game-grid { grid-template-columns: 1fr; }
+  .abyss-hero { margin: 1rem 0; min-height: 11rem; }
+  .abyss-hero h1 { font-size: 2.75rem; }
+  .abyss-ranking { font-size: .85rem; }
+  .abyss-catalog .game-cover { aspect-ratio: 2.55 / 1; }
+  .abyss-catalog .game-desc { min-height: auto; }
+  .sea-auth .page { padding: 1.5rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.abyss-catalog, .sea-auth) *, :is(.abyss-catalog, .sea-auth) *::before { transition-duration: 0s; }
+}
