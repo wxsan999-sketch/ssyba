@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เล่นเกม - SSyba</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/abyss.css">
+  <meta name="theme-color" content="#081825">
+
+  <!-- External JavaScript (ลำดับสำคัญ! ไฟล์หลังใช้ของจากไฟล์ก่อนหน้า)
+       1) supabase.js        = ตัวช่วยคุยกับฐานข้อมูล Supabase (โหลดจาก CDN)
+       2) supabase-config.js = ที่อยู่และ key ของฐานข้อมูลเรา
+       3) games-data.js      = ข้อมูลเกม (ตัวแปร GAMES)
+       4) account.js         = ระบบบัญชีผู้ใช้ / Library / ดาว
+       5) common.js          = ฟังก์ชันใช้ร่วมกันทุกหน้า
+       6) cards.js           = ชิ้นส่วนการ์ดเกม (ดาว, ปุ่ม Library, findGame)
+       7) comments.js        = ความคิดเห็นและการตอบกลับ
+       8) play-stats.js      = เวลาเล่น, คะแนน, กระดานอันดับ
+       9) play.js            = โค้ดหลักของหน้านี้ -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/games-data.js"></script>
+  <script src="js/account.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/comments.js"></script>
+  <script src="js/play-stats.js"></script>
+  <script src="js/play.js"></script>
+</head>
+<body class="abyss-catalog play-page">
+
+  <!-- ================= ส่วนหัวเว็บ (Header) ================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="logo">SSyba</a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">เกมทั้งหมด</a>
+        <form class="nav-search" action="index.html" role="search">
+          <input type="search" id="game-search" name="q" placeholder="ค้นหาเกม" aria-label="ค้นหาเกม" autocomplete="off">
+        </form>
+      </nav>
+
+      <div id="header-buttons" class="header-buttons">
+        <a href="login.html" class="btn btn-outline">เข้าสู่ระบบ</a>
+        <a href="register.html" class="btn btn-primary">สมัครสมาชิก</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= เนื้อหาหลัก: ซ้าย = เกม + ความคิดเห็น, ขวา = อันดับ + เกมอื่น ================= -->
+  <main class="page play-layout">
+
+    <div class="play-main">
+      <!-- 1) กรอบเกม: js/play.js ใส่ไฟล์เกมลงใน <iframe> ตาม ?id= ในลิงก์ -->
+      <div class="game-stage">
+        <div id="game-frame" class="game-frame">
+          <iframe id="game-iframe" title="เกม" allow="fullscreen; autoplay; gamepad" allowfullscreen hidden></iframe>
+          <!-- ข้อความแทนเกม เช่น "เข้าสู่ระบบเพื่อเล่น" หรือ "ไม่พบเกมนี้" -->
+          <div id="frame-message" class="frame-message" hidden></div>
+        </div>
+        <!-- แถบใต้กรอบเกม: คำแนะนำ + ปุ่มเต็มจอ (มุมขวาล่างของกรอบ) -->
+        <div class="frame-bar">
+          <p class="frame-hint">คลิกที่เกมก่อน แล้วค่อยกดคีย์บอร์ดเล่น</p>
+          <button type="button" id="fullscreen-button" class="fullscreen-btn" title="เล่นแบบเต็มจอ" aria-label="เล่นแบบเต็มจอ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+            </svg>
+            <span>เต็มจอ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2) ชื่อเกม (ซ้าย) + คะแนนเฉลี่ยและปุ่มให้ดาว (ขวา) -->
+      <section class="play-info" aria-labelledby="game-title">
+        <div class="play-title-row">
+          <div class="play-heading">
+            <h1 id="game-title" class="play-title">กำลังโหลด…</h1>
+            <p id="play-meta" class="play-meta"></p>
+          </div>
+          <!-- js/play.js ใส่ "4.9 ★" และแถวดาว 5 ดวงไว้ในกล่องนี้ -->
+          <div id="play-rating" class="play-rating"></div>
+        </div>
+        <p id="play-desc" class="play-desc"></p>
+        <!-- ปุ่มเก็บลง Library (js/play.js สร้างให้) -->
+        <div id="play-actions" class="play-actions"></div>
+      </section>
+
+      <!-- 3) ความคิดเห็น (js/comments.js) -->
+      <section class="comments" aria-labelledby="comments-heading">
+        <h2 id="comments-heading" class="section-title">ความคิดเห็น <span id="comment-count" class="comment-count"></span></h2>
+
+        <form id="comment-form" class="comment-form" hidden>
+          <label for="comment-input" class="visually-hidden">เขียนความคิดเห็น</label>
+          <textarea id="comment-input" rows="3" maxlength="500" placeholder="เขียนความคิดเห็นเกี่ยวกับเกมนี้…" required></textarea>
+          <div class="comment-form-row">
+            <p id="comment-error" class="form-error" role="alert"></p>
+            <button type="submit" id="comment-button" class="btn btn-primary">ส่งความคิดเห็น</button>
+          </div>
+        </form>
+        <p id="comment-login" class="comment-login" hidden>
+          <a href="login.html" id="comment-login-link">เข้าสู่ระบบ</a> เพื่อแสดงความคิดเห็นและตอบกลับ
+        </p>
+
+        <ol id="comment-list" class="comment-list"></ol>
+      </section>
+    </div>
+
+    <aside class="play-side" aria-label="อันดับผู้เล่นและเกมอื่น">
+      <!-- 4) กระดานอันดับ: เวลาเล่น (ทุกเกม) + คะแนน (เฉพาะเกมที่มีคะแนน)  (js/play-stats.js) -->
+      <section class="side-card" aria-labelledby="board-heading">
+        <h2 id="board-heading" class="side-title">อันดับผู้เล่น</h2>
+        <div id="board-columns" class="board-columns">
+          <div class="board-col">
+            <h3 class="board-col-title">เวลาเล่น</h3>
+            <ol id="time-board" class="board-list"></ol>
+          </div>
+          <div id="score-column" class="board-col" hidden>
+            <h3 class="board-col-title">คะแนน</h3>
+            <ol id="score-board" class="board-list"></ol>
+          </div>
+        </div>
+        <p id="score-note" class="board-note" hidden></p>
+        <p id="my-stats" class="board-note my-stats" role="status"></p>
+      </section>
+
+      <!-- 5) เกมอื่น ๆ ให้กดไปเล่นต่อ -->
+      <section aria-labelledby="other-heading">
+        <h2 id="other-heading" class="side-title">เกมอื่น</h2>
+        <div id="other-games" class="other-games"></div>
+      </section>
+    </aside>
+
+  </main>
+
+</body>
+</html>

@@ -16,11 +16,21 @@ async function startLoginPage() {
       "ใช้บัญชี SSyba ของคุณ ชื่อผู้เล่น เบี้ยสูงสุด ยอดขาย และเวลาเล่นจะแสดงบนกระดานอันดับสาธารณะ";
   } else if (new URLSearchParams(window.location.search).has("need-login")) {
     document.getElementById("form-note").textContent =
-      "เข้าสู่ระบบก่อน เพื่อเก็บเกมลง Library และให้ดาวเกม";
+      "เข้าสู่ระบบก่อน เพื่อดูโปรไฟล์ เก็บเกมลง Library ให้ดาว แสดงความคิดเห็น และบันทึกเวลาเล่นกับคะแนน";
   }
 
   document.getElementById("login-form").addEventListener("submit", handleLogin);
-  if (await hasActiveLogin()) window.location.replace(seaFarmDestination || "index.html");
+  if (await hasActiveLogin()) window.location.replace(seaFarmDestination || getNextPage());
+}
+
+// หน้าที่จะไปต่อหลังล็อกอิน: อ่านจาก ?next= ในลิงก์ (common.js ใส่ไว้ให้)
+// รับเฉพาะหน้าของเว็บเราที่รู้จัก กันลิงก์หลอกที่พาไปเว็บอื่นหลังล็อกอิน
+function getNextPage() {
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (next !== null && /^(index|profile|play)\.html(\?id=\d+)?$/.test(next)) {
+    return next;
+  }
+  return "index.html";
 }
 
 // ทำงานตอนกดปุ่ม "เข้าสู่ระบบ"
@@ -44,5 +54,5 @@ async function handleLogin(event) {
     return;
   }
   usernamePreference?.save(username);
-  window.location.replace(seaFarmDestination || "index.html");
+  window.location.replace(seaFarmDestination || getNextPage());
 }

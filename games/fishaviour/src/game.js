@@ -139,6 +139,11 @@ export class Game {
     }
     this.refreshBestLines();
 
+    // SSyba: send the round result to play.html, which saves it to the leaderboard.
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'ssyba-score', score: this.caught }, location.origin);
+    }
+
     this.overCaught.textContent = String(this.caught);
     this.overPushes.textContent = String(this.pushes);
 

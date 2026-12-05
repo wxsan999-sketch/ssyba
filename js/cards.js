@@ -1,11 +1,12 @@
 /* =====================================================================
    cards.js — สร้างการ์ดเกม และจัดการปุ่มบนการ์ด
-   ใช้ในหน้า "เกมทั้งหมด" (index.html) และหน้า "Library" (library.html)
+   ใช้ในหน้า "เกมทั้งหมด" (index.html) และ Library ในหน้าโปรไฟล์ (profile.html)
+   หน้าเล่นเกม (play.html) ก็ใช้ปุ่มดาว / ปุ่ม Library / findGame จากไฟล์นี้
 
    ปุ่มบนการ์ด:
      - "+ เก็บลง Library" (มุมขวาบนของปก)  → เก็บ/เอาเกมออกจาก Library
      - ดาว 5 ดวง (แถว "ให้ดาว")            → ให้คะแนนเกม 1–5 ดาว
-     - ปกเกม / ปุ่ม "▶ เล่นเลย"             → เข้าไปเล่นเกม
+     - ปกเกม / ปุ่ม "▶ เล่นเลย"             → ไปหน้าเล่นเกม play.html?id=...
    สองปุ่มแรกต้องล็อกอินก่อน ถ้ายังไม่ล็อกอินจะพาไปหน้าเข้าสู่ระบบ
 
    ข้อมูล Library และดาว อ่าน/เขียนผ่านฟังก์ชันใน account.js (เก็บใน Supabase)
@@ -28,6 +29,18 @@ function showGameCards(grid, games, emptyText) {
   // Event Delegation (สไลด์ Week 7): ดักการคลิกที่ "กล่องแม่" จุดเดียว
   // แทนที่จะไปผูกคำสั่งให้ปุ่มทีละปุ่ม
   grid.addEventListener("click", handleGridClick);
+}
+
+
+// หาข้อมูลเกมจาก id → เจอ: ได้ Object ของเกม, ไม่เจอ: null
+// (ใช้ในหน้าแรกตอนค้นหา และหน้าโปรไฟล์ตอนแปลง id ใน Library เป็นข้อมูลเกม)
+function findGame(gameId) {
+  for (const game of GAMES) {
+    if (game.id === gameId) {
+      return game;
+    }
+  }
+  return null;
 }
 
 
@@ -93,12 +106,14 @@ function createGameCard(game) {
   info.appendChild(makeElement("p", "game-genre", game.genre));
   info.appendChild(createMyRating(game.id));
 
-  // เกมที่มีหน้าเล่น (ช่อง url) → มีปุ่ม "เล่นเลย" และกดที่ปกเพื่อเข้าเกมได้
+  // เกมที่มีตัวเกม (ช่อง url) → มีปุ่ม "เล่นเลย" และกดที่ปกเพื่อเข้าเกมได้
+  // ทั้งสองอย่างพาไปหน้าเล่นเกม play.html?id=... (เกมอยู่ในกรอบ + ความคิดเห็น + อันดับผู้เล่น)
   if (game.url) {
-    card.dataset.url = game.url;      // จดไว้ที่การ์ด ให้ handleGridClick รู้ว่าจะไปหน้าไหน
+    const playPage = "play.html?id=" + game.id;
+    card.dataset.url = playPage;      // จดไว้ที่การ์ด ให้ handleGridClick รู้ว่าจะไปหน้าไหน
     card.classList.add("playable");   // ใช้ใน style.css ให้เมาส์เป็นรูปมือตอนชี้ปก
     const playLink = makeElement("a", "play-link", "▶ เล่นเลย");
-    playLink.href = game.url;
+    playLink.href = playPage;
     info.appendChild(playLink);
   }
 
@@ -249,6 +264,11 @@ async function handleLibraryClick(button, gameId) {
     return;
   }
   showLibraryState(button, getLibrary().includes(gameId));
+
+  // ถ้าหน้านั้นมีฟังก์ชัน afterLibraryChange (เช่น หน้าโปรไฟล์) → เรียกให้อัปเดตตัวเลขบนหน้า
+  if (typeof afterLibraryChange === "function") {
+    afterLibraryChange();
+  }
 }
 
 // กดดาวดวงที่ 1–5
@@ -273,4 +293,8 @@ async function handleStarClick(card, gameId, stars) {
     star.classList.toggle("on", Number(star.dataset.stars) <= stars);
   }
   card.querySelector(".my-rating-label").textContent = "ดาวของคุณ";
+
+  if (typeof afterRatingChange === "function") {
+    afterRatingChange();
+  }
 }

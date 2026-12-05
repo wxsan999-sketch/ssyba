@@ -15,6 +15,8 @@
      3) ตอนกดปุ่ม (toggleLibrary, rateGame) ส่งไปบันทึกที่ฐานข้อมูลก่อน
         บันทึกสำเร็จแล้วค่อยแก้ตัวแปรให้ตรงกัน
 
+   หน้าโปรไฟล์ใช้ changeUsername และ changePassword (ข้อ 1.1) แก้ชื่อผู้เล่นและรหัสผ่าน
+
    ฟังก์ชันที่ส่งไปฐานข้อมูลจะคืนค่า: สำเร็จ → null,  ไม่สำเร็จ → ข้อความบอกสาเหตุ (ภาษาไทย)
    ===================================================================== */
 
@@ -54,11 +56,11 @@ async function loadAccount() {
     if (session !== null) {
       currentUser = makeUser(session.user);
 
-      // ชื่อผู้ใช้ล่าสุดอยู่ในตาราง profiles
-      // เทียบกับ SQL: SELECT username FROM profiles WHERE id = ?
+      // ชื่อผู้ใช้ล่าสุดและวันที่สมัคร อยู่ในตาราง profiles
+      // เทียบกับ SQL: SELECT username, created_at FROM profiles WHERE id = ?
       const profileResult = await db
         .from("profiles")
-        .select("username")
+        .select("username, created_at")
         .eq("id", currentUser.id)
         .maybeSingle(); // ได้ 1 แถว หรือ null ถ้าไม่เจอ
 
@@ -66,6 +68,7 @@ async function loadAccount() {
         console.error("โหลดโปรไฟล์ไม่ได้:", translateError(profileResult.error));
       } else if (profileResult.data !== null) {
         currentUser.username = profileResult.data.username;
+        currentUser.joinedAt = profileResult.data.created_at;
       }
     }
 
@@ -108,7 +111,7 @@ function makeUser(supabaseUser) {
   if (!username) {
     username = supabaseUser.email.split("@")[0];       // ไม่มีชื่อ → ใช้ส่วนหน้า @ ของอีเมล
   }
-  return { id: supabaseUser.id, username: username, email: supabaseUser.email };
+  return { id: supabaseUser.id, username: username, email: supabaseUser.email, joinedAt: supabaseUser.created_at };
 }
 
 
@@ -194,6 +197,114 @@ async function logoutUser() {
     await db.auth.signOut();
   }
   currentUser = null;
+}
+
+
+/* ---------- 1.1) แก้โปรไฟล์: เปลี่ยนชื่อผู้เล่น / เปลี่ยนรหัสผ่าน (ใช้ในหน้า profile.html) ---------- */
+
+// เปลี่ยนชื่อผู้เล่น: สำเร็จ → null,  ไม่สำเร็จ → ข้อความบอกสาเหตุ
+// ชื่อนี้ใช้ทั้งเข้าสู่ระบบ, โชว์มุมขวาบน และโชว์บนกระดานอันดับ Sea Farm
+async function changeUsername(newName) {
+  if (db === null) {
+    return NOT_READY_MESSAGE;
+  }
+  if (currentUser === null) {
+    return "กรุณาเข้าสู่ระบบก่อน";
+  }
+
+  newName = newName.trim();
+  if (newName.length < 3 || newName.length > 30) {
+    return "ชื่อผู้เล่นต้องยาว 3–30 ตัวอักษร";
+  }
+  if (newName === currentUser.username) {
+    return "นี่คือชื่อที่ใช้อยู่แล้ว";
+  }
+  if (await isUsernameTaken(newName)) {
+    return "ชื่อผู้เล่นนี้มีคนใช้แล้ว กรุณาเลือกชื่ออื่น";
+  }
+
+  // เทียบกับ SQL: UPDATE profiles SET username = ? WHERE id = ?
+  // กฎใน schema.sql ยอมให้แก้ได้แค่ช่อง username ของแถวตัวเองเท่านั้น
+  const result = await db
+    .from("profiles")
+    .update({ username: newName })
+    .eq("id", currentUser.id)
+    .select("username");   // ขอแถวที่แก้แล้วกลับมาด้วย จะได้รู้ว่าแก้สำเร็จจริง
+
+  if (result.error) {
+    if (result.error.code === "23505") {   // ชนกับชื่อที่มีคนใช้ (unique index ใน username-auth.sql)
+      return "ชื่อผู้เล่นนี้มีคนใช้แล้ว กรุณาเลือกชื่ออื่น";
+    }
+    return translateError(result.error);
+  }
+  if (result.data.length === 0) {
+    return ERROR_MESSAGES["42501"];   // ไม่มีแถวไหนถูกแก้ = ไม่มีสิทธิ์ (เช่น หมดเวลาล็อกอิน)
+  }
+
+  // เก็บชื่อใหม่ในข้อมูลบัญชี (Auth) ด้วยให้ตรงกัน — ถ้าไม่สำเร็จก็ไม่เป็นไร เว็บอ่านชื่อจาก profiles เป็นหลัก
+  try {
+    await db.auth.updateUser({ data: { username: newName } });
+  } catch (error) {
+    console.error("อัปเดตชื่อใน Auth ไม่ได้:", error);
+  }
+
+  currentUser.username = result.data[0].username;
+  return null;
+}
+
+// มีคนอื่นใช้ชื่อนี้อยู่หรือยัง (ไม่สนตัวพิมพ์เล็ก/ใหญ่ เช่น "Wxsan" = "wxsan")
+// ฐานข้อมูลมี unique index กันชื่อซ้ำอยู่แล้ว ตรงนี้แค่เช็คก่อนเพื่อบอกผู้ใช้ให้ชัด
+async function isUsernameTaken(name) {
+  // ใส่ \ หน้าตัวอักษรพิเศษของ Regex (เช่น . * +) ให้ค้นเป็นตัวอักษรธรรมดา (วิธีเดียวกับ username-auth.js)
+  const exactName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // เทียบกับ SQL: SELECT id FROM profiles WHERE username ~* '^ชื่อ$' AND id <> ? LIMIT 1
+  //   (~* = เทียบแบบไม่สนตัวพิมพ์เล็ก/ใหญ่, ^ และ $ = ต้องตรงทั้งคำ)
+  const result = await db
+    .from("profiles")
+    .select("id")
+    .filter("username", "imatch", "^" + exactName + "$")
+    .neq("id", currentUser.id)
+    .limit(1);
+  return !result.error && result.data.length > 0;
+}
+
+// เปลี่ยนรหัสผ่าน: สำเร็จ → null,  ไม่สำเร็จ → ข้อความบอกสาเหตุ
+// ต้องใส่รหัสผ่านเดิมก่อน กันคนอื่นมาเปลี่ยนรหัสตอนเราลืมออกจากระบบ
+async function changePassword(currentPassword, newPassword) {
+  if (db === null) {
+    return NOT_READY_MESSAGE;
+  }
+  if (currentUser === null) {
+    return "กรุณาเข้าสู่ระบบก่อน";
+  }
+  if (newPassword.length < 6) {
+    return "รหัสผ่านใหม่ต้องยาวอย่างน้อย 6 ตัวอักษร";
+  }
+  if (newPassword === currentPassword) {
+    return ERROR_MESSAGES.same_password;
+  }
+
+  // 1) ตรวจรหัสผ่านเดิม: ลองเข้าสู่ระบบด้วยชื่อผู้เล่น + รหัสผ่านเดิม (วิธีเดียวกับหน้า login)
+  try {
+    const { requestUsernameSession } = await import("./username-auth.js");
+    const tokens = await requestUsernameSession(globalThis.SSYBA_SUPABASE, currentUser.username, currentPassword);
+    const sessionResult = await db.auth.setSession(tokens);
+    if (sessionResult.error || sessionResult.data.user?.id !== currentUser.id) {
+      return NOT_READY_MESSAGE;
+    }
+  } catch (error) {
+    if (error?.code === "invalid_credentials") {
+      return "รหัสผ่านเดิมไม่ถูกต้อง";
+    }
+    return ERROR_MESSAGES[error?.code] ?? NOT_READY_MESSAGE;
+  }
+
+  // 2) ตั้งรหัสผ่านใหม่ (Supabase Auth เข้ารหัสเก็บให้เอง)
+  const result = await db.auth.updateUser({ password: newPassword });
+  if (result.error) {
+    return translateError(result.error);
+  }
+  return null;
 }
 
 
@@ -299,13 +410,17 @@ const ERROR_MESSAGES = {
   email_exists: "อีเมลนี้สมัครสมาชิกไว้แล้ว",
   email_address_invalid: "รูปแบบอีเมลไม่ถูกต้อง",
   weak_password: "รหัสผ่านง่ายเกินไป ลองตั้งให้ยาวและเดายากขึ้น",
+  same_password: "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม",
+  reauthentication_needed: "ต้องยืนยันตัวตนอีกครั้ง กรุณาออกจากระบบแล้วเข้าใหม่ก่อนเปลี่ยนรหัสผ่าน",
+  login_unavailable: NOT_READY_MESSAGE,
   email_not_confirmed: "ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลที่ส่งไปก่อน",
   over_email_send_rate_limit: "ส่งอีเมลบ่อยเกินไป รอสักครู่แล้วลองใหม่",
   over_request_rate_limit: "ส่งคำขอบ่อยเกินไป รอสักครู่แล้วลองใหม่",
   PGRST205: "ยังไม่ได้สร้างตารางใน Supabase (รันไฟล์ supabase/schema.sql ก่อน)",
   "42P01": "ยังไม่ได้สร้างตารางใน Supabase (รันไฟล์ supabase/schema.sql ก่อน)",
   "42501": "ไม่มีสิทธิ์ทำรายการนี้ ลองออกจากระบบแล้วเข้าใหม่",
-  "23505": "ข้อมูลนี้บันทึกไว้แล้ว ลองรีเฟรชหน้า"
+  "23505": "ข้อมูลนี้บันทึกไว้แล้ว ลองรีเฟรชหน้า",
+  "23514": "ชื่อผู้เล่นต้องมีตัวอักษร ห้ามเป็นช่องว่างล้วน"
 };
 
 function translateError(error) {

@@ -46,6 +46,22 @@ a {
   text-decoration: none;
 }
 
+/* ของที่ใส่ attribute hidden ต้องหายไปเสมอ
+   (การ์ดเกมตั้ง display: flex ไว้ ซึ่งจะชนะ hidden ถ้าไม่มีบรรทัดนี้ — ใช้ตอนค้นหาเกม) */
+[hidden] {
+  display: none !important;
+}
+
+/* ซ่อนจากตา แต่โปรแกรมอ่านหน้าจอยังอ่านได้ (เช่น ป้ายชื่อของช่องเขียนความคิดเห็น) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 
 /* ---------- 2) ส่วนหัวเว็บ (Header) ---------- */
 
@@ -74,7 +90,27 @@ a {
 
 .main-nav {
   display: flex;
+  align-items: center;
   gap: 1.25rem;
+}
+
+/* ช่องค้นหาเกม (มีรูปแว่นขยายวาดด้วย SVG เป็นพื้นหลังทางซ้าย) */
+.nav-search input {
+  width: 14rem;
+  padding: 0.4rem 0.8rem 0.4rem 2.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;   /* ขอบมนสุด ๆ = ทรงแคปซูล */
+  background: var(--color-bg) no-repeat 0.75rem center / 0.95rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b76' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E");
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* ชื่อผู้ใช้มุมขวาบนเป็นลิงก์ไปหน้าโปรไฟล์ */
+a.user-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .nav-link {
@@ -491,8 +527,16 @@ a {
   font-size: 0.9rem;
 }
 
+/* ข้อความแจ้งว่าบันทึกสำเร็จ เช่น "เปลี่ยนรหัสผ่านแล้ว" (หน้าโปรไฟล์) */
+.form-success {
+  margin: 0.5rem 0 0;
+  color: #15803d;
+  font-size: 0.9rem;
+}
+
 /* ยังไม่มีข้อความ (กล่องว่าง) → ซ่อนไว้ ไม่ให้กินที่ */
 .form-error:empty,
+.form-success:empty,
 .form-note:empty {
   display: none;
 }

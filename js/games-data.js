@@ -28,7 +28,17 @@
      genre          แนวเกม
      icon           อีโมจิที่แสดงบนปกเกม
      color1, color2 สีไล่เฉดของปก (มุมซ้ายบน → มุมขวาล่าง)
-     url            (ไม่ใส่ก็ได้) หน้าเล่นเกม — ใส่แล้วกดที่ปกหรือปุ่ม "เล่นเลย" เพื่อเข้าเกม
+     url            (ไม่ใส่ก็ได้) ไฟล์ของตัวเกม — ใส่แล้วกดที่ปกหรือปุ่ม "เล่นเลย"
+                    จะเปิดหน้า play.html?id=... ที่มีเกมนี้อยู่ในกรอบ + ความคิดเห็น + อันดับผู้เล่น
+     needsLogin     (ไม่ใส่ก็ได้) true = ต้องล็อกอินก่อนเล่น
+     score          (ไม่ใส่ก็ได้) เกมนี้มีคะแนน → หน้าเล่นเกมโชว์อันดับคะแนนคู่กับเวลาเล่น
+                      unit          หน่วยของคะแนน เช่น "แต้ม"
+                      lowerIsBetter true = คะแนนน้อยยิ่งดี
+                      note          คำอธิบายใต้ตารางอันดับ
+                      source        "sea-farm" = อ่านอันดับจากระบบคะแนนของ Sea Farm เอง
+                    เกมที่มีคะแนนต้องส่งคะแนนออกมาตอนจบรอบด้วย (ดูหัวข้อ "คะแนน" ใน js/play-stats.js)
+                    และตั้ง score_order / max_score ในตาราง games (ดู supabase/game-page.sql)
+                    ไม่ใส่ score = บันทึกแค่เวลาเล่นอย่างเดียว
 
    ดาวของเกมไม่ต้องใส่ที่นี่ — มาจากที่ผู้ใช้กดให้ดาว (ดู js/account.js)
 
@@ -50,7 +60,9 @@ const GAMES = [
     cover: "games/sea-farm/images/sea-farm-cover.jpg",
     color1: "#146478",
     color2: "#073644",
-    url: "games/sea-farm/"
+    url: "games/sea-farm/",
+    needsLogin: true,                             // เกมนี้ต้องล็อกอินก่อนเล่น
+    score: { unit: "เบี้ย", source: "sea-farm" }  // อันดับเบี้ยสูงสุด อ่านจากระบบคะแนนของ Sea Farm เอง
   },
   {
     id: 1,
@@ -77,7 +89,8 @@ const GAMES = [
     icon: "🐠",
     color1: "#5eead4",
     color2: "#134e4a",
-    url: "games/fishaviour/index.html"   // ที่มา: github.com/Blue-Phoenix82/fishaviour
+    url: "games/fishaviour/index.html",   // ที่มา: github.com/Blue-Phoenix82/fishaviour
+    score: { unit: "ตัว", lowerIsBetter: true, note: "นับปลาที่โดนจับใน 1 รอบ ยิ่งน้อยยิ่งดี" }
   },
   {
     id: 4,
@@ -101,6 +114,7 @@ const GAMES = [
     icon: "🐡",
     color1: "#fbbf24",
     color2: "#0e7490",
-    url: "games/feed-fish/index.html"   // ที่มา: github.com/pradeep-vishnu/The-Game-Name-is-FEED-FISH
+    url: "games/feed-fish/index.html",   // ที่มา: github.com/pradeep-vishnu/The-Game-Name-is-FEED-FISH
+    score: { unit: "แต้ม" }
   }
 ];

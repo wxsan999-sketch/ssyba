@@ -42,10 +42,15 @@
 
       <nav class="main-nav">
         <a href="index.html" class="nav-link active" aria-current="page">เกมทั้งหมด</a>
-        <a href="library.html" class="nav-link">Library</a>
+
+        <!-- ช่องค้นหาเกม: พิมพ์แล้วการ์ดด้านล่างกรองให้ทันที (js/main.js)
+             ถ้ากด Enter จากหน้าอื่น ฟอร์มจะส่งคำค้นมาที่ index.html?q=คำค้น -->
+        <form class="nav-search" action="index.html" role="search">
+          <input type="search" id="game-search" name="q" placeholder="ค้นหาเกม" aria-label="ค้นหาเกม" autocomplete="off">
+        </form>
       </nav>
 
-      <!-- ปุ่มมุมขวาบน: ถ้าล็อกอินอยู่ js/common.js จะเปลี่ยนเป็นชื่อผู้ใช้ + ปุ่ม "ออกจากระบบ" -->
+      <!-- ปุ่มมุมขวาบน: ถ้าล็อกอินอยู่ js/common.js จะเปลี่ยนเป็นชื่อผู้ใช้ (ลิงก์ไปหน้าโปรไฟล์) + ปุ่ม "ออกจากระบบ" -->
       <div id="header-buttons" class="header-buttons">
         <a href="login.html" class="btn btn-outline">เข้าสู่ระบบ</a>
         <a href="register.html" class="btn btn-primary">สมัครสมาชิก</a>

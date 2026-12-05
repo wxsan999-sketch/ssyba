@@ -554,6 +554,11 @@ function showUnifiedResults() {
     });
     if(sessionResults.length > 10) sessionResults.shift();
 
+    // SSyba: send the run score to play.html, which saves it to the leaderboard.
+    if (window.parent !== window) {
+        window.parent.postMessage({ type: 'ssyba-score', score: Math.floor(currentRun.score) }, location.origin);
+    }
+
     document.getElementById('st-score').innerText = Math.floor(currentRun.score).toLocaleString();
     document.getElementById('st-insects').innerText = currentRun.insects;
     document.getElementById('st-speed').innerText = speedMultiplier.toFixed(2) + '×';

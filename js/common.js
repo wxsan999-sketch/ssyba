@@ -18,7 +18,7 @@ function makeElement(tagName, className, text) {
 }
 
 // ส่วนหัวเว็บ: ถ้าล็อกอินอยู่ → เปลี่ยนปุ่ม "เข้าสู่ระบบ / สมัครสมาชิก" มุมขวาบน
-// เป็นชื่อผู้ใช้ + ปุ่ม "ออกจากระบบ"   (ยังไม่ล็อกอิน → ใช้ปุ่มเดิมที่เขียนไว้ใน HTML)
+// เป็นชื่อผู้ใช้ (กดแล้วไปหน้าโปรไฟล์) + ปุ่ม "ออกจากระบบ"   (ยังไม่ล็อกอิน → ใช้ปุ่มเดิมที่เขียนไว้ใน HTML)
 function showUserInHeader() {
   const user = getCurrentUser();
   if (user === null) {
@@ -28,7 +28,14 @@ function showUserInHeader() {
   const box = document.getElementById("header-buttons");
   box.textContent = ""; // ลบปุ่มเดิมออกก่อน
 
-  box.appendChild(makeElement("span", "user-name", user.username));
+  const profileLink = makeElement("a", "user-name", user.username);
+  profileLink.id = "header-user-name";   // หน้าโปรไฟล์ใช้ id นี้เปลี่ยนชื่อที่ส่วนหัวหลังแก้ชื่อ
+  profileLink.href = "profile.html";
+  profileLink.title = "ดูโปรไฟล์และ Library ของคุณ";
+  if (window.location.pathname.endsWith("/profile.html")) {
+    profileLink.setAttribute("aria-current", "page");
+  }
+  box.appendChild(profileLink);
 
   const logoutButton = makeElement("button", "btn btn-outline", "ออกจากระบบ");
   logoutButton.type = "button";
@@ -40,9 +47,17 @@ function showUserInHeader() {
 }
 
 // พาไปหน้าเข้าสู่ระบบ (ใช้ตอนกดปุ่มที่ต้องล็อกอินก่อน)
-// ?need-login ท้ายลิงก์ = บอกหน้า login ให้ขึ้นข้อความอธิบายว่าทำไมต้องล็อกอิน
 function goToLogin() {
-  window.location.href = "login.html?need-login";
+  window.location.href = makeLoginLink();
+}
+
+// ลิงก์ไปหน้าเข้าสู่ระบบ ที่จำไว้ว่าล็อกอินเสร็จแล้วให้กลับมาหน้าไหน
+//   ?need-login   = บอกหน้า login ให้ขึ้นข้อความอธิบายว่าทำไมต้องล็อกอิน
+//   &next=...     = หน้าที่จะกลับมาหลังล็อกอิน เช่น play.html?id=3 (login.js ตรวจอีกทีว่าเป็นหน้าของเว็บเราจริง)
+// ตัวอย่าง: อยู่หน้า play.html?id=3 → "login.html?need-login&next=play.html%3Fid%3D3"
+function makeLoginLink() {
+  const thisPage = window.location.pathname.split("/").pop() + window.location.search;
+  return "login.html?need-login&next=" + encodeURIComponent(thisPage);
 }
 
 // The cookie records the preference only. The player name stays in this portal's local storage.
